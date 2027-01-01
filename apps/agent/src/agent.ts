@@ -1,4 +1,4 @@
-import {generateText, stepCountIs, streamText} from 'ai'
+import {stepCountIs, streamText} from 'ai'
 import { Agent } from 'agents';
 import { createGoogleGenerativeAI} from '@ai-sdk/google'
 import { createTools } from './tools'
@@ -37,18 +37,19 @@ export class VoiceCallAgent extends Agent<Env> {
     async onRequest(request: Request) : Promise<Response> {
         if (request.method === 'POST') {
 
-            const {message} = await request.json<{message: string}>();
+            const { message } = await request.json<{message: string}>();
 
             const google = createGoogleGenerativeAI({apiKey: this.env.GEMINI_API_KEY})
-            const {text} = await generateText({
+            const {text} = streamText({
                 model: google('gemini-flash-lite-latest'),
                 tools: createTools(this.env.NEXT_APP_URL),
                 system:SYSTEM_PROMPT,
-                prompt: message,
+                messages: [{role: "user", content: message}],
                 stopWhen: stepCountIs(5)
             })
 
-            return Response.json({reply: text})
+            const reply = await text
+            return Response.json({ reply })
         }
 
     return new Response ('Please send a POST request', {status: 405})

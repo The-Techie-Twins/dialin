@@ -58,6 +58,67 @@ export interface CreateToolsOptions {
  */
 export function createTools(baseUrl: string, options?: CreateToolsOptions) {
 	return {
+		getCurrentDate: tool({
+			description:
+				"Get today's current date, day of the week, and ISO timestamp. Always call this before calculating relative due dates like 'today', 'tomorrow', 'next Friday', or 'in 3 days'.",
+			inputSchema: z.object({
+				timeZone: z
+					.string()
+					.optional()
+					.default("UTC")
+					.describe("Optional IANA timezone, e.g. 'America/Los_Angeles' or 'UTC'"),
+			}),
+			execute: async ({ timeZone }) => {
+				const now = new Date();
+				const tz = timeZone || "UTC";
+
+				try {
+					const dateFormatter = new Intl.DateTimeFormat("en-CA", {
+						timeZone: tz,
+						year: "numeric",
+						month: "2-digit",
+						day: "2-digit",
+					});
+					const humanFormatter = new Intl.DateTimeFormat("en-US", {
+						timeZone: tz,
+						weekday: "long",
+						year: "numeric",
+						month: "long",
+						day: "numeric",
+					});
+					const dayFormatter = new Intl.DateTimeFormat("en-US", {
+						timeZone: tz,
+						weekday: "long",
+					});
+
+					return {
+						iso: now.toISOString(),
+						date: dateFormatter.format(now),
+						dayOfWeek: dayFormatter.format(now),
+						humanReadable: humanFormatter.format(now),
+						timeZone: tz,
+					};
+				} catch {
+					return {
+						iso: now.toISOString(),
+						date: now.toISOString().slice(0, 10),
+						dayOfWeek: now.toLocaleDateString("en-US", {
+							weekday: "long",
+							timeZone: "UTC",
+						}),
+						humanReadable: now.toLocaleDateString("en-US", {
+							weekday: "long",
+							year: "numeric",
+							month: "long",
+							day: "numeric",
+							timeZone: "UTC",
+						}),
+						timeZone: "UTC",
+					};
+				}
+			},
+		}),
+
 		getSummary: tool({
 			description:
 				"Fetch a concise workspace snapshot including overall completion rate, open/overdue counts, overdue tasks grouped by assignee, and per-project progress. Use this first when the caller asks for a status update or overview.",
