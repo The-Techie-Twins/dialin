@@ -1,0 +1,17 @@
+{
+	"name": "dailin",
+	"main": "src/index.ts",
+	"upload_source_maps": true,
+	// Set this to today's date
+	"compatibility_date": "2026-12-30",
+	"compatibility_flags": ["nodejs_compat"],
+	"ai": {
+		"binding": "AI",
+	},
+	"durable_objects": {
+		"bindings": [{ "name": "VoiceCallAgent", "class_name": "VoiceCallAgent" }],
+	},
+	"exports": {
+		"VoiceCallAgestant": { "type": "durable-object", "storage": "sqlite" },
+	},
+}
